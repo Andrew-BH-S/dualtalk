@@ -1,43 +1,65 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1020"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><title>듀얼토크 DualTalk</title>
-<style>
-:root{--bg:#0b1020;--card:#18203a;--fg:#f1f5f9;--mut:#94a3b8;--a:#38bdf8;--b:#f472b6;--fs:20px}
-*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:var(--bg);color:var(--fg);font-family:system-ui,"Noto Sans KR",sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-.panel{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 10px;border-bottom:2px solid #223}
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0e1020"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><title>듀얼토크 DualTalk</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css"><style>:root{--bg:#0e1020;--fg:#f4f6ff;--mut:#9aa3c7;--a:#4f7bff;--a2:#8b5cf6;--b:#ff5fa2;--b2:#ff8a4c;--card:#ffffff14;--fs:20px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:"Pretendard",system-ui,"Noto Sans KR",sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.panel{flex:1;min-height:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 14px 12px;position:relative;overflow:hidden}
+.panel.bot{padding-top:12px;padding-bottom:calc(env(safe-area-inset-bottom) + 12px);background:radial-gradient(120% 80% at 0% 100%,#2b4cff55,transparent 60%),linear-gradient(180deg,#111531,#151b44)}
+.panel.top{background:radial-gradient(120% 80% at 100% 100%,#ff5fa255,transparent 60%),linear-gradient(180deg,#2a1230,#1b1030)}
 .panel.top.flip{transform:rotate(180deg)}
-.head{display:flex;align-items:center;gap:8px}
-.head select{background:var(--card);color:var(--fg);border:1px solid #334;border-radius:10px;padding:8px;font-size:15px}
-.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:6px 0}
-.m{background:var(--card);border-radius:12px;padding:8px 12px;font-size:var(--fs);line-height:1.4;max-width:92%}
-.m small{display:block;color:var(--mut);font-size:12px}
-.m.mine{align-self:flex-end;border:1px solid var(--a)}.top .m.mine{border-color:var(--b)}
-.m.live{opacity:.6}
-.mic{width:60px;height:60px;border-radius:50%;border:none;font-size:26px;background:var(--a);color:#000;cursor:pointer}
-.top .mic{background:var(--b)}.mic.rec{background:#ef4444;animation:p 1s infinite}@keyframes p{50%{transform:scale(1.1)}}
-.bar{display:flex;gap:6px;flex-wrap:wrap;padding:6px 10px;background:#0e1530;align-items:center;justify-content:center}
-.bar button,.bar select{background:var(--card);color:var(--fg);border:1px solid #334;border-radius:10px;padding:8px 10px;font-size:14px;cursor:pointer}
-.bar button.on{background:#4f46e5;border-color:#4f46e5}
-dialog{background:var(--card);color:var(--fg);border:1px solid #334;border-radius:14px;max-width:92vw;width:460px}
-dialog textarea,dialog input,dialog select{width:100%;background:#0b1020;color:var(--fg);border:1px solid #334;border-radius:8px;padding:8px;margin:4px 0 10px}
-body.watch .bar,body.watch .head select{display:none}body.watch{--fs:26px}body.watch .panel.top{display:none}
-body.glass{--fs:30px;background:#000}body.glass .panel.bot{display:none}body.glass .panel.top.flip{transform:none}
-</style></head><body>
-<section class="panel top flip" id="pB"><div class="head"><select id="langB"></select><span id="stB" style="color:var(--mut);font-size:12px"></span><button class="mic" id="micB" aria-label="상대 마이크">🎙</button></div><div class="msgs" id="mB"></div></section>
-<section class="panel bot" id="pA"><div class="msgs" id="mA"></div><div class="head"><select id="langA"></select><span id="stA" style="color:var(--mut);font-size:12px"></span><button class="mic" id="micA" aria-label="내 마이크">🎙</button></div></section>
-<div class="bar">
-<select id="mode"><option value="talk">대화</option><option value="listen">듣기</option><option value="text">텍스트만</option></select>
-<button id="auto" class="on">자동 교대</button><button id="tts" class="on">🔊 읽기</button><button id="flip" class="on">↕ 상대 방향</button>
-<button id="cam">📷 카메라</button><button id="sum">요약</button><button id="exp">공유</button><button id="clr">비우기</button><button id="set">⚙</button>
-<select id="view"><option value="">폰</option><option value="watch">워치</option><option value="glass">글래스</option></select></div>
+.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:6px 2px;scrollbar-width:none}
+.m{background:var(--card);backdrop-filter:blur(10px);border:1px solid #ffffff1f;border-radius:20px 20px 20px 6px;padding:12px 16px;font-size:var(--fs);line-height:1.45;max-width:90%;align-self:flex-start;font-weight:500}
+.m.mine{align-self:flex-end;border-radius:20px 20px 6px 20px;background:linear-gradient(135deg,var(--a),var(--a2));border:0;box-shadow:0 8px 22px #4f7bff44}
+.top .m.mine{background:linear-gradient(135deg,var(--b),var(--b2));box-shadow:0 8px 22px #ff5fa244}
+.m.live{opacity:.65}
+.head{display:flex;align-items:center;gap:10px;padding-top:8px}
+.head select{background:#ffffff1c;border:1px solid #ffffff22;border-radius:99px;padding:11px 16px;font-size:15px;font-weight:700;appearance:none;max-width:46%}
+.head select option{color:#111}
+.head .st{flex:1;font-size:12px;color:var(--mut);text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mic{width:68px;height:68px;border-radius:50%;color:#fff;background:linear-gradient(135deg,var(--a),var(--a2));box-shadow:0 10px 26px #4f7bff66;flex:none;position:relative}
+.top .mic{background:linear-gradient(135deg,var(--b),var(--b2));box-shadow:0 10px 26px #ff5fa266}
+.mic.rec{background:linear-gradient(135deg,#ef4444,#f97316);animation:ring 1.3s infinite}@keyframes ring{0%{box-shadow:0 0 0 0 #ef444499}70%{box-shadow:0 0 0 26px #ef444400}100%{box-shadow:0 0 0 0 #ef444400}}
+#mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10;display:flex;gap:2px;align-items:center;background:#0b0d1ccc;backdrop-filter:blur(16px);border:1px solid #ffffff26;border-radius:99px;padding:5px;box-shadow:0 10px 30px #0008;max-width:96vw;overflow-x:auto;scrollbar-width:none}
+#mid button,#mid select{width:42px;height:42px;border-radius:50%;color:var(--mut);transition:.15s}#mid button.on{background:linear-gradient(135deg,var(--a),var(--a2));color:#fff}
+#mid select{width:auto;padding:0 12px;border-radius:99px;background:#ffffff1a;border:0;font-size:13px;font-weight:700;color:var(--fg);appearance:none;text-align:center}#mid select option{color:#111}
+#mid .sep{width:1px;height:22px;background:#ffffff2a;margin:0 3px}
+dialog{background:#171a33;color:var(--fg);border:1px solid #ffffff22;border-radius:26px;width:min(94vw,480px);padding:22px;box-shadow:0 30px 80px #000a}dialog::backdrop{background:#000a;backdrop-filter:blur(4px)}
+dialog h3{margin:0 0 6px;font-size:22px;letter-spacing:-.5px}dialog label{display:block;margin:14px 0 6px;color:var(--mut);font-size:13px;font-weight:700}
+dialog textarea,dialog input[type=password],dialog select{width:100%;background:#ffffff14;border:0;border-radius:14px;padding:13px;outline:0}dialog select option{color:#111}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #ffffff14;font-weight:600}
+.sw{appearance:none;width:52px;height:32px;border-radius:99px;background:#ffffff22;position:relative;flex:none}.sw:after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s}.sw:checked{background:linear-gradient(135deg,var(--a),var(--a2))}.sw:checked:after{left:23px}
+.btn{background:linear-gradient(135deg,var(--a),var(--a2));color:#fff;border-radius:14px;padding:13px 20px;font-weight:800;width:100%;margin-top:14px}
+.empty{margin:auto;text-align:center;color:var(--mut);font-size:14px;line-height:1.6}.empty b{display:block;color:var(--fg);font-size:17px;margin-bottom:4px}
+#vbar{display:none;position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:30;background:#000c;border-radius:99px;padding:4px;gap:2px}#vbar button{white-space:nowrap;padding:9px 15px;border-radius:99px;color:#fff;font-size:14px;font-weight:700}#vbar button.on{background:var(--a)}
+body.watch #vbar,body.glass #vbar{display:flex}
+body.watch #mid,body.watch .panel.top{display:none}body.watch{--fs:26px}body.watch .panel.bot{padding-top:56px}body.watch .head select{display:none}
+body.glass{--fs:32px;background:#000}body.glass #mid,body.glass .panel.bot{display:none}body.glass .panel.top{background:#000;padding-top:60px}body.glass .panel.top.flip{transform:none}body.glass .head{display:none}</style></head><body><svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-mic" viewBox="0 0 24 24"><path fill="currentColor" d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm6-4a1 1 0 1 1 2 0 8 8 0 0 1-7 7.940V21h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2.060A8 8 0 0 1 4 11a1 1 0 1 1 2 0 6 6 0 0 0 12 0Z"/></symbol>
+<symbol id="i-spk" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 10v4h4l5 4V6l-5 4H4Zm13-1a4 4 0 0 1 0 6m2-9a7 7 0 0 1 0 12"/></symbol>
+<symbol id="i-flip" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3"/></symbol>
+<symbol id="i-auto" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 0 0-14-4L4 9m0-5v5h5M4 13a8 8 0 0 0 14 4l2-2m0 5v-5h-5"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 8h3l1.500-2h7L17 8h3v11H4V8Zm8 9a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7Z"/></symbol>
+<symbol id="i-sum" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M5 6h14M5 11h14M5 16h9"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15V4m0 0L8 8m4-4 4 4M5 13v6h14v-6"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.400-3a7.400 7.400 0 0 0-.1-1.200l2-1.500-2-3.400-2.300.9a7.500 7.500 0 0 0-2-1.200L14.700 3h-4l-.3 2.600a7.500 7.500 0 0 0-2 1.200l-2.300-.9-2 3.400 2 1.500a7.400 7.400 0 0 0 0 2.400l-2 1.500 2 3.400 2.300-.9c.6.500 1.300.9 2 1.200l.3 2.600h4l.3-2.600c.7-.3 1.400-.7 2-1.200l2.300.9 2-3.400-2-1.500c.1-.4.100-.8.100-1.200Z"/></symbol>
+<symbol id="i-watch" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M8 3h8l1 4H7l1-4Zm-1 14h10l-1 4H8l-1-4ZM7 7h10v10H7zM12 10v2.500l1.500 1"/></symbol>
+<symbol id="i-glass" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M2 10h20M5 10v3a3 3 0 0 0 6 0v-3m2 0v3a3 3 0 0 0 6 0v-3M2 10l1.500-4h4m13 4L19 6h-4"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm3 15h2"/></symbol>
+</defs></svg><div id="vbar"><button data-w=""><svg width="16" height="16"><use href="#i-phone"/></svg> 폰</button><button data-w="watch"><svg width="16" height="16"><use href="#i-watch"/></svg> 워치</button><button data-w="glass"><svg width="16" height="16"><use href="#i-glass"/></svg> 글래스</button></div>
+<section class="panel top flip" id="pB"><div class="msgs" id="mB"></div><div class="head"><select id="langB"></select><span class="st" id="stB"></span><button class="mic" id="micB" aria-label="상대 마이크"><svg width="30" height="30"><use href="#i-mic"/></svg></button></div></section>
+<div id="mid"><select id="mode"><option value="talk">대화</option><option value="listen">듣기</option><option value="text">텍스트</option></select><span class="sep"></span>
+<button id="auto" class="on" aria-label="자동 교대"><svg width="22" height="22"><use href="#i-auto"/></svg></button><button id="tts" class="on" aria-label="음성 읽기"><svg width="22" height="22"><use href="#i-spk"/></svg></button><button id="flip" class="on" aria-label="상대 방향"><svg width="22" height="22"><use href="#i-flip"/></svg></button><span class="sep"></span>
+<button id="cam" aria-label="카메라 번역"><svg width="22" height="22"><use href="#i-cam"/></svg></button><button id="sum" aria-label="요약"><svg width="22" height="22"><use href="#i-sum"/></svg></button><button id="exp" aria-label="공유"><svg width="22" height="22"><use href="#i-share"/></svg></button><button id="clr" aria-label="비우기"><svg width="22" height="22"><use href="#i-trash"/></svg></button><button id="set" aria-label="설정"><svg width="22" height="22"><use href="#i-gear"/></svg></button></div>
+<section class="panel bot" id="pA"><div class="msgs" id="mA"></div><div class="head"><select id="langA"></select><span class="st" id="stA"></span><button class="mic" id="micA" aria-label="내 마이크"><svg width="30" height="30"><use href="#i-mic"/></svg></button></div></section>
 <input type="file" id="file" accept="image/*" capture="environment" hidden>
-<dialog id="dlg"><h3>설정</h3>
-<label>Gemini API 키 (이 기기에만 저장. 있으면 더 정확한 번역·요약·카메라)</label><input id="key" type="password">
-<label>말투</label><select id="tone"><option value="">자동</option><option value="polite and formal">존댓말/격식</option><option value="casual and friendly">편하게</option><option value="business professional">비즈니스</option></select>
-<label>용어집 (한 줄에 하나: 원문=번역)</label><textarea id="gl" rows="4"></textarea>
-<label>글자 크기</label><input id="fs" type="range" min="14" max="40" value="20">
-<label><input type="checkbox" id="ntf" style="width:auto"> 번역을 알림으로도 보내기 (워치·글래스 알림 연동)</label>
-<button id="ok" style="padding:10px 16px;border-radius:10px;border:0;background:#4f46e5;color:#fff">저장</button></dialog>
-<script>
+<dialog id="dlg"><h3>듀얼토크 설정</h3>
+<label>Gemini API 키 (이 기기에만 저장 · 있으면 번역·요약·카메라가 정확해져요)</label><input id="key" type="password" placeholder="AIza...">
+<label>말투</label><select id="tone"><option value="">자동</option><option value="polite and formal">존댓말·격식</option><option value="casual and friendly">편하게</option><option value="business professional">비즈니스</option></select>
+<label>용어집 (한 줄에 하나: 원문=번역)</label><textarea id="gl" rows="3"></textarea>
+<label>글자 크기</label><input id="fs" type="range" min="14" max="40" value="20" style="width:100%">
+<div class="trow"><span>번역을 알림으로도 보내기 (워치·글래스)</span><input type="checkbox" class="sw" id="ntf"></div>
+<div class="trow"><span>기기 화면</span><select id="view" style="width:auto"><option value="">폰</option><option value="watch">워치</option><option value="glass">글래스</option></select></div>
+<button class="btn" id="ok">저장</button></dialog><script>
 const $=i=>document.getElementById(i),L=localStorage;
 const LANGS=[["ko-KR","ko","한국어"],["en-US","en","English"],["ja-JP","ja","日本語"],["zh-CN","zh-CN","中文"],["es-ES","es","Español"],["fr-FR","fr","Français"],["de-DE","de","Deutsch"],["vi-VN","vi","Tiếng Việt"],["th-TH","th","ไทย"],["id-ID","id","Indonesia"],["ru-RU","ru","Русский"],["it-IT","it","Italiano"],["pt-BR","pt","Português"],["tr-TR","tr","Türkçe"],["ar-SA","ar","العربية"],["hi-IN","hi","हिन्दी"]];
 for(const s of ['langA','langB'])$(s).innerHTML=LANGS.map(l=>'<option value="'+l[0]+'">'+l[2]+'</option>').join('');
@@ -46,7 +68,7 @@ $('key').value=L.dk||'';$('tone').value=L.dtone||'';$('gl').value=L.dgl||'';$('f
 document.documentElement.style.setProperty('--fs',$('fs').value+'px');
 let msgs=JSON.parse(L.dm||'[]'),on={tts:true,auto:true,flip:true},rec=null,side=null,turn='A';
 const short=c=>LANGS.find(l=>l[0]===c)[1];
-function render(live){for(const s of['A','B']){$('m'+s).innerHTML=msgs.concat(live?[live]:[]).map(m=>'<div class="m'+(m.side===s?' mine':'')+(m===live?' live':'')+'">'+(m.t[s]||'…').replace(/</g,'&lt;')+'</div>').join('');$('m'+s).scrollTop=1e9}L.dm=JSON.stringify(msgs.slice(-80))}render();
+function render(live){if(!msgs.length&&!live){for(const s of['A','B'])$('m'+s).innerHTML='<div class="empty"><b>'+(s==='A'?'마이크를 누르고 말하세요':'Tap the mic and speak')+'</b>'+(s==='A'?'상대 언어로 바로 통역돼요':'Your words are translated instantly')+'</div>';return}for(const s of['A','B']){$('m'+s).innerHTML=msgs.concat(live?[live]:[]).map(m=>'<div class="m'+(m.side===s?' mine':'')+(m===live?' live':'')+'">'+(m.t[s]||'…').replace(/</g,'&lt;')+'</div>').join('');$('m'+s).scrollTop=1e9}L.dm=JSON.stringify(msgs.slice(-80))}render();
 function gloss(t){(L.dgl||'').split('\n').forEach(l=>{const[a,b]=l.split('=');if(a&&b)t=t.split(a.trim()).join(b.trim())});return t}
 async function gem(parts){const k=L.dk;if(!k)return null;const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}]})});const j=await r.json();return j.candidates?.[0]?.content?.parts?.[0]?.text?.trim()||null}
 async function translate(text,from,to){
@@ -84,8 +106,8 @@ $('set').onclick=()=>$('dlg').showModal();
 $('fs').oninput=()=>document.documentElement.style.setProperty('--fs',$('fs').value+'px');
 $('ok').onclick=async()=>{L.dk=$('key').value.trim();L.dtone=$('tone').value;L.dgl=$('gl').value;L.dfs=$('fs').value;L.dn=$('ntf').checked?'1':'0';if($('ntf').checked&&'Notification'in window)await Notification.requestPermission();$('dlg').close()};
 $('langA').onchange=()=>L.la=$('langA').value;$('langB').onchange=()=>L.lb=$('langB').value;
-function view(v){document.body.classList.remove('watch','glass');if(v)document.body.classList.add(v);$('view').value=v;if(v==='glass'){L.dn='1';$('ntf').checked=true}}
-$('view').onchange=e=>view(e.target.value);const q=new URLSearchParams(location.search);if(q.get('mode'))view(q.get('mode'));
+function view(v){document.body.classList.remove('watch','glass');if(v)document.body.classList.add(v);$('view').value=v;document.querySelectorAll('[data-w]').forEach(b=>b.classList.toggle('on',b.dataset.w===v));if(v==='glass'){L.dn='1';$('ntf').checked=true}}
+$('view').onchange=e=>view(e.target.value);document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>view(b.dataset.w));document.addEventListener('keydown',e=>{if(e.key==='Escape')view('')});const q=new URLSearchParams(location.search);if(q.get('mode'))view(q.get('mode'));
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 document.addEventListener('visibilitychange',()=>{});
 </script></body></html>
