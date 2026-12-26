@@ -1,0 +1,91 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><title>듀얼토크 DualTalk</title>
+<style>
+:root{--bg:#0b1020;--card:#18203a;--fg:#f1f5f9;--mut:#94a3b8;--a:#38bdf8;--b:#f472b6;--fs:20px}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:var(--bg);color:var(--fg);font-family:system-ui,"Noto Sans KR",sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.panel{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 10px;border-bottom:2px solid #223}
+.panel.top.flip{transform:rotate(180deg)}
+.head{display:flex;align-items:center;gap:8px}
+.head select{background:var(--card);color:var(--fg);border:1px solid #334;border-radius:10px;padding:8px;font-size:15px}
+.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:6px 0}
+.m{background:var(--card);border-radius:12px;padding:8px 12px;font-size:var(--fs);line-height:1.4;max-width:92%}
+.m small{display:block;color:var(--mut);font-size:12px}
+.m.mine{align-self:flex-end;border:1px solid var(--a)}.top .m.mine{border-color:var(--b)}
+.m.live{opacity:.6}
+.mic{width:60px;height:60px;border-radius:50%;border:none;font-size:26px;background:var(--a);color:#000;cursor:pointer}
+.top .mic{background:var(--b)}.mic.rec{background:#ef4444;animation:p 1s infinite}@keyframes p{50%{transform:scale(1.1)}}
+.bar{display:flex;gap:6px;flex-wrap:wrap;padding:6px 10px;background:#0e1530;align-items:center;justify-content:center}
+.bar button,.bar select{background:var(--card);color:var(--fg);border:1px solid #334;border-radius:10px;padding:8px 10px;font-size:14px;cursor:pointer}
+.bar button.on{background:#4f46e5;border-color:#4f46e5}
+dialog{background:var(--card);color:var(--fg);border:1px solid #334;border-radius:14px;max-width:92vw;width:460px}
+dialog textarea,dialog input,dialog select{width:100%;background:#0b1020;color:var(--fg);border:1px solid #334;border-radius:8px;padding:8px;margin:4px 0 10px}
+body.watch .bar,body.watch .head select{display:none}body.watch{--fs:26px}body.watch .panel.top{display:none}
+body.glass{--fs:30px;background:#000}body.glass .panel.bot{display:none}body.glass .panel.top.flip{transform:none}
+</style></head><body>
+<section class="panel top flip" id="pB"><div class="head"><select id="langB"></select><span id="stB" style="color:var(--mut);font-size:12px"></span><button class="mic" id="micB" aria-label="상대 마이크">🎙</button></div><div class="msgs" id="mB"></div></section>
+<section class="panel bot" id="pA"><div class="msgs" id="mA"></div><div class="head"><select id="langA"></select><span id="stA" style="color:var(--mut);font-size:12px"></span><button class="mic" id="micA" aria-label="내 마이크">🎙</button></div></section>
+<div class="bar">
+<select id="mode"><option value="talk">대화</option><option value="listen">듣기</option><option value="text">텍스트만</option></select>
+<button id="auto" class="on">자동 교대</button><button id="tts" class="on">🔊 읽기</button><button id="flip" class="on">↕ 상대 방향</button>
+<button id="cam">📷 카메라</button><button id="sum">요약</button><button id="exp">공유</button><button id="clr">비우기</button><button id="set">⚙</button>
+<select id="view"><option value="">폰</option><option value="watch">워치</option><option value="glass">글래스</option></select></div>
+<input type="file" id="file" accept="image/*" capture="environment" hidden>
+<dialog id="dlg"><h3>설정</h3>
+<label>Gemini API 키 (이 기기에만 저장. 있으면 더 정확한 번역·요약·카메라)</label><input id="key" type="password">
+<label>말투</label><select id="tone"><option value="">자동</option><option value="polite and formal">존댓말/격식</option><option value="casual and friendly">편하게</option><option value="business professional">비즈니스</option></select>
+<label>용어집 (한 줄에 하나: 원문=번역)</label><textarea id="gl" rows="4"></textarea>
+<label>글자 크기</label><input id="fs" type="range" min="14" max="40" value="20">
+<label><input type="checkbox" id="ntf" style="width:auto"> 번역을 알림으로도 보내기 (워치·글래스 알림 연동)</label>
+<button id="ok" style="padding:10px 16px;border-radius:10px;border:0;background:#4f46e5;color:#fff">저장</button></dialog>
+<script>
+const $=i=>document.getElementById(i),L=localStorage;
+const LANGS=[["ko-KR","ko","한국어"],["en-US","en","English"],["ja-JP","ja","日本語"],["zh-CN","zh-CN","中文"],["es-ES","es","Español"],["fr-FR","fr","Français"],["de-DE","de","Deutsch"],["vi-VN","vi","Tiếng Việt"],["th-TH","th","ไทย"],["id-ID","id","Indonesia"],["ru-RU","ru","Русский"],["it-IT","it","Italiano"],["pt-BR","pt","Português"],["tr-TR","tr","Türkçe"],["ar-SA","ar","العربية"],["hi-IN","hi","हिन्दी"]];
+for(const s of ['langA','langB'])$(s).innerHTML=LANGS.map(l=>'<option value="'+l[0]+'">'+l[2]+'</option>').join('');
+$('langA').value=L.la||'ko-KR';$('langB').value=L.lb||'en-US';
+$('key').value=L.dk||'';$('tone').value=L.dtone||'';$('gl').value=L.dgl||'';$('fs').value=L.dfs||20;$('ntf').checked=L.dn==='1';
+document.documentElement.style.setProperty('--fs',$('fs').value+'px');
+let msgs=JSON.parse(L.dm||'[]'),on={tts:true,auto:true,flip:true},rec=null,side=null,turn='A';
+const short=c=>LANGS.find(l=>l[0]===c)[1];
+function render(live){for(const s of['A','B']){$('m'+s).innerHTML=msgs.concat(live?[live]:[]).map(m=>'<div class="m'+(m.side===s?' mine':'')+(m===live?' live':'')+'">'+(m.t[s]||'…').replace(/</g,'&lt;')+'</div>').join('');$('m'+s).scrollTop=1e9}L.dm=JSON.stringify(msgs.slice(-80))}render();
+function gloss(t){(L.dgl||'').split('\n').forEach(l=>{const[a,b]=l.split('=');if(a&&b)t=t.split(a.trim()).join(b.trim())});return t}
+async function gem(parts){const k=L.dk;if(!k)return null;const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}]})});const j=await r.json();return j.candidates?.[0]?.content?.parts?.[0]?.text?.trim()||null}
+async function translate(text,from,to){
+ try{const g=(L.dgl||'').replace(/\n/g,'; ');const o=await gem([{text:'Translate from '+from+' to '+to+' as a natural live-interpreter. '+(L.dtone?'Tone: '+L.dtone+'. ':'')+(g?'Glossary (source=target): '+g+'. ':'')+'Output only the translation.\n\n'+text}]);if(o)return o}catch(e){}
+ try{const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+short(from)+'|'+short(to));const j=await r.json();return j.responseData.translatedText}catch(e){return '(번역 실패)'}}
+function speak(t,lang){if(!on.tts||$('mode').value==='text'||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang=lang;speechSynthesis.speak(u)}
+function notify(t){if(L.dn!=='1'||!('Notification'in window)||Notification.permission!=='granted')return;navigator.serviceWorker.ready.then(r=>r.showNotification('DualTalk',{body:t,tag:'dt',renotify:true,vibrate:[80]}))}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function listen(s){if(!SR){alert('음성 인식을 지원하는 크롬/삼성 인터넷에서 열어 주세요');return}
+ stop();side=s;const lang=$('lang'+s).value,other=s==='A'?'B':'A';const r=new SR();rec=r;r.lang=lang;r.interimResults=true;r.continuous=false;let fin='';
+ $('mic'+s).classList.add('rec');
+ r.onresult=e=>{let i='';fin='';for(let k=0;k<e.results.length;k++){const x=e.results[k];if(x.isFinal)fin+=x[0].transcript;else i+=x[0].transcript}render({side:s,t:{[s]:fin+i}})};
+ r.onerror=e=>{$('st'+s).textContent=e.error==='no-speech'?'':e.error};
+ r.onend=async()=>{$('mic'+s).classList.remove('rec');if(rec!==r)return;rec=null;const text=fin.trim();
+  if(text){const to=$('lang'+other).value;const m={side:s,t:{[s]:text}};msgs.push(m);render();
+   if($('mode').value==='listen'&&s==='A'){}
+   const tr=await translate(gloss(text),lang,to);m.t[other]=tr;render();speak(tr,to);notify(tr)}else render();
+  if(on.auto&&side){const nx=text?other:(s==='A'?'B':'A');setTimeout(()=>{if(side)listen($('mode').value==='listen'?'B':nx)},300)}};
+ try{r.start()}catch(e){}}
+function stop(){const r=rec;rec=null;side=null;if(r)try{r.abort()}catch(e){};['A','B'].forEach(s=>$('mic'+s).classList.remove('rec'))}
+$('micA').onclick=()=>$('micA').classList.contains('rec')?stop():listen('A');
+$('micB').onclick=()=>$('micB').classList.contains('rec')?stop():listen('B');
+function tog(id,k,cb){$(id).onclick=()=>{on[k]=!on[k];$(id).classList.toggle('on',on[k]);if(cb)cb()}}
+tog('auto','auto');tog('tts','tts',()=>{if(!on.tts)speechSynthesis.cancel()});tog('flip','flip',()=>$('pB').classList.toggle('flip',on.flip));
+$('clr').onclick=()=>{msgs=[];render()};
+$('exp').onclick=()=>{const t=msgs.map(m=>($('lang'+m.side).selectedOptions[0].text)+': '+m.t[m.side]+'\n  → '+(m.t[m.side==='A'?'B':'A']||'')).join('\n');navigator.share?navigator.share({text:t}):navigator.clipboard.writeText(t)};
+$('sum').onclick=async()=>{const t=msgs.map(m=>m.t[m.side]).join('\n');const o=await gem([{text:'Summarize this conversation in Korean in 3-5 bullet points:\n'+t}]);alert(o||'요약에는 Gemini API 키가 필요합니다 (⚙ 설정)')};
+$('cam').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!L.dk){alert('카메라 번역에는 Gemini API 키가 필요합니다 (⚙ 설정)');return}
+ const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result.split(',')[1]);fr.readAsDataURL(f)});
+ const A=$('langA').selectedOptions[0].text,B=$('langB').selectedOptions[0].text;
+ const o=await gem([{inline_data:{mime_type:f.type,data:b64}},{text:'Read the text in this image and translate it into '+A+' and '+B+'. Format: first '+A+', blank line, then '+B+'.'}]);
+ if(o){const m={side:'A',t:{A:o,B:o}};msgs.push(m);render();speak(o.slice(0,300),$('langA').value)}};
+$('set').onclick=()=>$('dlg').showModal();
+$('fs').oninput=()=>document.documentElement.style.setProperty('--fs',$('fs').value+'px');
+$('ok').onclick=async()=>{L.dk=$('key').value.trim();L.dtone=$('tone').value;L.dgl=$('gl').value;L.dfs=$('fs').value;L.dn=$('ntf').checked?'1':'0';if($('ntf').checked&&'Notification'in window)await Notification.requestPermission();$('dlg').close()};
+$('langA').onchange=()=>L.la=$('langA').value;$('langB').onchange=()=>L.lb=$('langB').value;
+function view(v){document.body.classList.remove('watch','glass');if(v)document.body.classList.add(v);$('view').value=v;if(v==='glass'){L.dn='1';$('ntf').checked=true}}
+$('view').onchange=e=>view(e.target.value);const q=new URLSearchParams(location.search);if(q.get('mode'))view(q.get('mode'));
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+document.addEventListener('visibilitychange',()=>{});
+</script></body></html>
